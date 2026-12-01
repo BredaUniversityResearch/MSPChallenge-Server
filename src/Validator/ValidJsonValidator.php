@@ -2,7 +2,7 @@
 
 namespace App\Validator;
 
-use App\Domain\Config\JsonSyntax;
+use MspChallenge\ConfigTools\JsonSyntax;
 use Symfony\Component\HttpFoundation\File\File as FileObject;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraint;

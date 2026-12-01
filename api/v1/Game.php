@@ -5,7 +5,6 @@ namespace App\Domain\API\v1;
 use App\Domain\Common\EntityEnums\GameStateValue;
 use App\Domain\Common\EntityEnums\GameTransitionStateValue;
 use App\Domain\Communicator\WatchdogCommunicator;
-use App\Domain\Config\ConfigLoader;
 use App\Domain\Services\ConnectionManager;
 use App\Domain\Services\SymfonyToLegacyHelper;
 use App\Entity\ServerManager\GameWatchdogServer;
@@ -16,6 +15,7 @@ use App\Repository\SessionAPI\GameRepository;
 use App\Repository\SessionAPI\LayerRepository;
 use Drift\DBAL\Result;
 use Exception;
+use MspChallenge\ConfigTools\ConfigLoader;
 use React\Promise\PromiseInterface;
 use function App\await;
 

@@ -2,14 +2,14 @@
 
 namespace App\Controller\ServerManager;
 
+use MspChallenge\ConfigTools\ConfigLoader;
+use MspChallenge\ConfigTools\ConfigParentException;
+use MspChallenge\ConfigTools\ConfigUploads;
+use MspChallenge\ConfigTools\InvalidSessionConfigException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Controller\BaseController;
 use App\Domain\Common\EntityEnums\GameConfigVersionVisibilityValue;
-use App\Domain\Config\ConfigLoader;
-use App\Domain\Config\ConfigParentException;
-use App\Domain\Config\ConfigUploads;
-use App\Domain\Config\InvalidSessionConfigException;
 use App\Entity\ServerManager\GameConfigFile;
 use App\Entity\ServerManager\GameConfigVersion;
 use App\Form\GameConfigVersionUploadFormType;
