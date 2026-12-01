@@ -2,10 +2,10 @@
 
 namespace App\Form;
 
-use App\Domain\Config\PendingConfigUploads;
 use App\Entity\ServerManager\GameConfigFile;
 use App\Entity\ServerManager\GameConfigVersion;
 use App\Validator\ValidJson;
+use MspChallenge\ConfigTools\PendingConfigUploads;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Event\PreSubmitEvent;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;

@@ -3,11 +3,11 @@
 namespace App\Entity\ServerManager\Listener;
 
 use App\Domain\Common\EntityEnums\GameConfigVersionVisibilityValue;
-use App\Domain\Config\ConfigLoader;
 use App\Entity\ServerManager\GameConfigVersion;
 use App\Entity\ServerManager\User;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
+use MspChallenge\ConfigTools\ConfigLoader;
 use Symfony\Bundle\SecurityBundle\Security;
 use Exception;
 use Symfony\Component\HttpKernel\KernelInterface;

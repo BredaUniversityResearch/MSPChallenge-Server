@@ -4,9 +4,6 @@ namespace App\MessageHandler\GameList;
 
 use App\Domain\API\v1\Game as GameAPI;
 use App\Domain\Common\EntityEnums\GameStateValue;
-use App\Domain\Config\ConfigLoader;
-use App\Domain\Config\InvalidSessionConfigException;
-use App\Domain\Config\SessionConfigValidator;
 use App\Domain\Communicator\WatchdogCommunicator;
 use App\Domain\Log\LogContainerInterface;
 use App\Domain\Services\ConnectionManager;
@@ -28,6 +25,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Exception;
+use MspChallenge\ConfigTools\ConfigLoader;
+use MspChallenge\ConfigTools\InvalidSessionConfigException;
+use MspChallenge\ConfigTools\SessionConfigValidator;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
@@ -242,7 +242,7 @@ abstract class CommonSessionHandler
     {
         return $this->configLoader ??= new ConfigLoader(
             (string)$this->params->get('app.server_manager_config_dir'),
-            new SessionConfigValidator($this->kernel->getProjectDir().'/src/Domain/SessionConfigJSONSchema.json')
+            new SessionConfigValidator()
         );
     }
 

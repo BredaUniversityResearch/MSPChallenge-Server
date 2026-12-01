@@ -2,10 +2,10 @@
 
 namespace App\Entity\Listener;
 
-use App\Domain\Config\ConfigLoader;
 use App\Entity\SessionAPI\Game;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
+use MspChallenge\ConfigTools\ConfigLoader;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
 

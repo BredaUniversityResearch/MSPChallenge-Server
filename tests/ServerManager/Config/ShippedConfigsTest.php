@@ -2,27 +2,75 @@
 
 namespace App\Tests\ServerManager\Config;
 
-use App\Domain\Config\ConfigDirectory;
-use App\Domain\Config\ConfigParents;
-use App\Domain\Config\Merge\ConfigFileStripper;
-use App\Domain\Config\Merge\StripPlan;
+use MspChallenge\ConfigTools\ConfigDirectory;
+use MspChallenge\ConfigTools\ConfigParents;
+use MspChallenge\ConfigTools\Merge\ConfigComparator;
+use MspChallenge\ConfigTools\Merge\ConfigFileStripper;
+use MspChallenge\ConfigTools\Merge\ConfigNormalizer;
+use MspChallenge\ConfigTools\Merge\RegionConfigMerger;
+use MspChallenge\ConfigTools\Merge\StripPlan;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * The configs that are shipped in ServerManager/configfiles, in whatever state they are (complete, or stripped):
- * merged with their parents they must still give the original configs of ConfigFixtures. This is what keeps the
- * generic configs and the stripped configs consistent with each other in the repository.
+ * merged with their parents they must still give the original configs (git revision d6e5d75, before they were
+ * stripped). This keeps the generic configs and the stripped configs consistent with each other in this repository.
+ * The config tools themselves are tested in the package msp-challenge/config-tools.
+ *
+ * The originals are read from git history: the tests are skipped when git or that revision is not there (a shallow
+ * clone).
  */
-class ShippedConfigsTest extends ConfigTestCase
+class ShippedConfigsTest extends TestCase
 {
+    private const string ORIGINALS_REVISION = 'd6e5d75195ac4bf25d10ef7cb4342659fa2d22a8';
+    private const string PATH_IN_REPOSITORY = 'ServerManager/configfiles';
+
+    private static function projectDir(): string
+    {
+        return dirname(__DIR__, 3);
+    }
+
+    private static function configDir(): string
+    {
+        return self::projectDir() . '/' . self::PATH_IN_REPOSITORY;
+    }
+
     /**
-     * @return array<string, string> config id => path, of the original configs that are shipped
+     * The original of a config, or null when git cannot give it.
+     */
+    private static function original(string $id): ?\stdClass
+    {
+        $process = new Process(
+            ['git', 'show', self::ORIGINALS_REVISION . ':' . self::PATH_IN_REPOSITORY . '/' . $id . '.json'],
+            self::projectDir()
+        );
+        $process->run();
+        if (!$process->isSuccessful()) {
+            return null;
+        }
+        $config = json_decode($process->getOutput(), false, 512, JSON_THROW_ON_ERROR);
+        return $config instanceof \stdClass ? $config : null;
+    }
+
+    /**
+     * @return array<string, array{path: string, original: \stdClass}> config id => the shipped config that has an
+     *         original in git
      */
     private static function shipped(): array
     {
-        $directory = new ConfigDirectory(self::configDir());
-        $shipped = array_intersect_key($directory->configFiles(), self::realConfigs());
+        $shipped = [];
+        foreach (new ConfigDirectory(self::configDir())->configFiles() as $id => $path) {
+            $original = self::original($id);
+            if ($original !== null) {
+                $shipped[$id] = ['path' => $path, 'original' => $original];
+            }
+        }
         if ($shipped === []) {
-            self::markTestSkipped('None of the original configs is shipped in ' . self::configDir());
+            self::markTestSkipped(
+                'No original of the shipped configs: git, or revision ' . substr(self::ORIGINALS_REVISION, 0, 7)
+                . ' is not available here (a shallow clone?)'
+            );
         }
         return $shipped;
     }
@@ -35,14 +83,17 @@ class ShippedConfigsTest extends ConfigTestCase
     public function testEveryShippedConfigStillGivesItsOriginalWhenMergedWithItsParents(): void
     {
         $directory = new ConfigDirectory(self::configDir());
+        $normalizer = new ConfigNormalizer();
 
-        foreach (self::shipped() as $id => $path) {
-            $config = $directory->read($path);
+        foreach (self::shipped() as $id => $shipped) {
+            $config = $directory->read($shipped['path']);
             $this->assertSame(
                 [],
-                self::comparator()->differences(
-                    self::normalizer()->normalize(self::realConfigs()[$id]),
-                    self::normalizer()->normalize(self::merger()->merge(self::parents()->poolOf($config, $id), $config))
+                new ConfigComparator()->differences(
+                    $normalizer->normalize($shipped['original']),
+                    $normalizer->normalize(
+                        new RegionConfigMerger()->merge(self::parents()->poolOf($config, $id), $config)
+                    )
                 ),
                 "$id no longer gives its original config: run app:config:verify to see why"
             );
@@ -56,19 +107,19 @@ class ShippedConfigsTest extends ConfigTestCase
         $stripper = new ConfigFileStripper();
 
         $checked = 0;
-        foreach (self::shipped() as $id => $path) {
-            $config = $directory->read($path);
+        foreach (self::shipped() as $id => $shipped) {
+            $config = $directory->read($shipped['path']);
             $parent = ConfigParents::parentOf($config);
             if ($parent === null) {
                 continue;
             }
             $plan = $stripper->plan(
                 $id,
-                $path,
+                $shipped['path'],
                 $config,
                 $parents->poolOfParent($parent, $id),
                 $parents->namesOfParent($parent, $id),
-                self::merger()->merge($parents->poolOf($config, $id), $config),
+                new RegionConfigMerger()->merge($parents->poolOf($config, $id), $config),
                 $parent
             );
             $this->assertSame(
@@ -89,8 +140,8 @@ class ShippedConfigsTest extends ConfigTestCase
         $parents = self::parents();
 
         $checked = 0;
-        foreach (self::shipped() as $id => $path) {
-            $parent = ConfigParents::parentOf($directory->read($path));
+        foreach (self::shipped() as $id => $shipped) {
+            $parent = ConfigParents::parentOf($directory->read($shipped['path']));
             if ($parent === null) {
                 continue;
             }
@@ -98,7 +149,7 @@ class ShippedConfigsTest extends ConfigTestCase
             $names = $parents->namesOfParent($parent, $id);
             // every layer has a generic name, also the ones that only one config uses: they are not in the generic
             // config (it holds the layers 2 or more configs use), but their name is kept so they can join it later
-            foreach (self::realConfigs()[$id]->datamodel->meta as $layer) {
+            foreach ($shipped['original']->datamodel->meta as $layer) {
                 $this->assertNotNull($names->get($layer->layer_name), "$id: no generic name for $layer->layer_name");
             }
             // and every layer of the generic configs is in the layer names, with the layer names that use it

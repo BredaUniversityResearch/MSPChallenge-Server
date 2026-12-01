@@ -261,10 +261,19 @@ services:
         tags:
             - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 0 }
 
-    App\Domain\Config\SessionConfigValidator:
-    App\Domain\Config\ConfigLoader:
-    App\Domain\Config\PendingConfigUploads:
-    App\Domain\Config\ConfigUploads:
+    # the config tools: the package msp-challenge/config-tools (MSPChallenge-Config-Tools), its services and commands
+    MspChallenge\ConfigTools\SessionConfigValidator:
+    MspChallenge\ConfigTools\ConfigLoader:
+    MspChallenge\ConfigTools\PendingConfigUploads:
+    MspChallenge\ConfigTools\ConfigUploads:
+    MspChallenge\ConfigTools\Cli\ConfigListCommand:
+    MspChallenge\ConfigTools\Cli\ConfigValidateCommand:
+    MspChallenge\ConfigTools\Cli\ConfigMergeCommand:
+    MspChallenge\ConfigTools\Cli\ConfigMergeAllCommand:
+    MspChallenge\ConfigTools\Cli\ConfigNormalizeCommand:
+    MspChallenge\ConfigTools\Cli\ConfigVerifyCommand:
+    MspChallenge\ConfigTools\Cli\ConfigStripCommand:
+    MspChallenge\ConfigTools\Cli\ConfigSplitCommand:
 
 when@dev:
     parameters:
