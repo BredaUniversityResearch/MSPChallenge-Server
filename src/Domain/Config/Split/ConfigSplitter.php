@@ -25,8 +25,9 @@ use App\Domain\Config\Merge\RegionConfigMerger;
  * only what is the region's own (its layer_name and what differs from the generic value). Other data is generic as
  * soon as 2 or more regions share it, and a region never has to delete anything, because a region can not take away
  * what is generic: objects: keys present in all; values: the most common value (sections need support from >= 2
- * regions); additive lists (restrictions, SEL lists): an item that refers to layers is generic when
- * every config that has those layers has it and 2 or more configs have them; layer_info_properties: a property that
+ * regions); additive lists (SEL lists): an item that refers to layers is generic when
+ * every config that has those layers has it and 2 or more configs have them; restrictions are never generic
+ * (REGION_DATAMODEL_KEYS); layer_info_properties: a property that
  * every config has, of which 2 or more share a version. So the split is lossless by construction, apart from the
  * documented removals.
  */
@@ -64,7 +65,14 @@ final class ConfigSplitter
         'layer_name',
         'layer_download_from_geoserver',
         'layer_raster_minimum_value_cutoff',
+        'layer_property_as_type',
     ];
+
+    /**
+     * Sections of the datamodel that are never generic: every region keeps its own. Of the sections that are split:
+     * restrictions, dependencies and simulation_settings (meta, the layers, is generic by definition).
+     */
+    public const array REGION_DATAMODEL_KEYS = ['restrictions'];
 
     public const array SEL_REGION_ONLY = ['port_intensity'];
 
@@ -105,8 +113,13 @@ final class ConfigSplitter
     /** @var string the path of the layer that is being split: its layer_type is not split field by field */
     private string $layerPath = '';
 
-    public function __construct(private readonly GenericNameRegistry $names)
-    {
+    /**
+     * @param string[] $regionOnlySections datamodel sections that are never generic (a parameter for the tests)
+     */
+    public function __construct(
+        private readonly GenericNameRegistry $names,
+        private readonly array $regionOnlySections = self::REGION_DATAMODEL_KEYS
+    ) {
     }
 
     /**
@@ -378,6 +391,21 @@ final class ConfigSplitter
             $lists[$id] = $entries;
         }
 
+        if ($this->regionOnly('restrictions')) {
+            $distinct = [];
+            $regionRestrictions = [];
+            foreach ($lists as $id => $entries) {
+                foreach ($entries as $entry) {
+                    $distinct[ConfigValues::canonical($entry)] = true;
+                }
+                if ($entries !== []) {
+                    $regionRestrictions[$id] = $this->groupRestrictions($entries);
+                }
+            }
+            $this->recordSupport('restrictions', count($lists), 0, count($distinct), false, 'list');
+            return [null, $regionRestrictions];
+        }
+
         [$has, $generic, $patches] = $this->splitAdditiveByLayers($lists, 'restrictions', 'restrictions');
         $regionRestrictions = [];
         foreach ($patches as $id => $entries) {
@@ -426,6 +454,14 @@ final class ConfigSplitter
         }
         if ($values === []) {
             return [null, []];
+        }
+        if ($this->regionOnly('dependencies')) {
+            $distinct = [];
+            foreach ($values as $value) {
+                $distinct[ConfigValues::canonical($value)] = true;
+            }
+            $this->recordSupport('dependencies', count($values), 0, count($distinct), false, 'value');
+            return [null, array_map(ConfigValues::clone(...), $values)];
         }
         [$has, $generic, $patches] = $this->splitValue($values, self::SECTION_MIN_SUPPORT, 'dependencies', true);
         $emit = [];
@@ -478,6 +514,17 @@ final class ConfigSplitter
         )) as $name) {
             $name = (string)$name;
             $values = $objects[$name] ?? [];
+            if ($this->regionOnly('simulation_settings')) {
+                // as they are, apart from the documented removal of the MEL value definitions
+                $parts[$name] = [$values, null, array_map(function (\stdClass $value) use ($name) {
+                    $copy = ConfigValues::clone($value);
+                    if ($name === 'MEL' && is_array($copy->ecologyCategories ?? null)) {
+                        $copy->ecologyCategories = $this->stripValueDefinitions($copy->ecologyCategories);
+                    }
+                    return $copy;
+                }, $values)];
+                continue;
+            }
             $parts[$name] = [$values, ...match ($name) {
                 'CEL' => $this->splitCel($values),
                 'SEL' => $this->splitSel($values),
@@ -499,7 +546,9 @@ final class ConfigSplitter
             $simulation = new \stdClass();
             foreach ($parts as $name => [$present, $genericPart, $patchesPart]) {
                 if (isset($present[$id])) {
-                    if (ConfigValues::props($patchesPart[$id] ?? new \stdClass()) !== []) {
+                    if ($this->regionOnly('simulation_settings')
+                        || ConfigValues::props($patchesPart[$id] ?? new \stdClass()) !== []
+                    ) {
                         $simulation->{$name} = $patchesPart[$id];
                     }
                 } elseif (array_key_exists($id, $others[$name] ?? [])) {
@@ -1148,6 +1197,11 @@ final class ConfigSplitter
             }
         }
         return [true, $generic, $carried];
+    }
+
+    private function regionOnly(string $section): bool
+    {
+        return in_array($section, $this->regionOnlySections, true);
     }
 
     private function recordSupport(string $path, int $of, int $best, int $distinct, bool $generic, string $kind): void

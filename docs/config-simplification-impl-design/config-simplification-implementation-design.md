@@ -231,6 +231,8 @@ What the form is told is one of four states (`UploadProgress`): *idle* (nothing 
 
 **SEL** has some rules of its own: the three lists above add up, and the references to layers in it (`country_border_layer`, `port_layers`, and so on) are stored with generic names in the generic and the region config, and become the layer names of the region in the final config. Some SEL settings are always region-specific (`port_intensity`).
 
+**Restrictions are region-specific.** Every region keeps its own `restrictions` (what differs per region: the rules of a region are its own), and the generic config has none. They still refer to layers by generic name, which the merge turns into the layer names of the region. The sections that are never generic are in `ConfigSplitter::REGION_DATAMODEL_KEYS` (the sections that can be on it: `restrictions`, `dependencies`, `simulation_settings`; a section on the list is not voted, every region keeps its own); the layer fields that are never generic (`layer_name`, `layer_download_from_geoserver`, `layer_raster_minimum_value_cutoff`, `layer_property_as_type`) are in `ConfigSplitter::REGION_LAYER_KEYS`.
+
 **MEL** is region-specific, except the categories of the KPIs, which can be generic. The value definitions of the categories are not in a split config: the client handles them.
 
 ### 6.5 Compatibility with the old format

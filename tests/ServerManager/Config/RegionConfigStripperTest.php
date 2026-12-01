@@ -40,6 +40,10 @@ class RegionConfigStripperTest extends ConfigTestCase
             $configs[strtolower($prefix) . '/' . strtolower($prefix)] = $config;
         }
         [$result, $registry] = self::split($configs);
+        // the splitter keeps restrictions in the regions, so the generic config gets its shared one by hand
+        $result->generic->datamodel->restrictions = ConfigFactory::restrictions(
+            [ConfigFactory::restriction('Countries', 'Ports')]
+        );
         return [$result->generic, $registry, $configs];
     }
 
@@ -93,7 +97,8 @@ class RegionConfigStripperTest extends ConfigTestCase
                     'msp_config_generic_name',
                     'layer_name',
                     'layer_download_from_geoserver',
-                    'layer_raster_minimum_value_cutoff'
+                    'layer_raster_minimum_value_cutoff',
+                    'layer_property_as_type'
                 ],
                 array_keys(get_object_vars($entry))
             );
@@ -127,10 +132,10 @@ class RegionConfigStripperTest extends ConfigTestCase
     public function testARegionConfigIsExpandedBeforeItIsStrippedAgain(): void
     {
         [$generic, $registry, $configs] = self::fixture();
-        [$split] = self::split($configs);
 
         $fromComplete = self::stripper()->strip($generic, $configs['a/a'], $registry);
-        $fromRegion = self::stripper()->strip($generic, $split->regions['a/a'], $registry);
+        // a region config of this generic config: the restriction is only in the generic one
+        $fromRegion = self::stripper()->strip($generic, $fromComplete->region, $registry);
 
         $this->assertSameJson($fromComplete->region, $fromRegion->region);
     }

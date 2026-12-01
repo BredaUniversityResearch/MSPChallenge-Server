@@ -56,7 +56,7 @@ class ConfigSplitterTest extends ConfigTestCase
         $countries = $result->generic->datamodel->meta[0];
         $this->assertSame('shared', $countries->layer_tooltip);
         $this->assertNull($countries->layer_info_properties);
-        foreach (['layer_name', 'layer_download_from_geoserver', 'layer_raster_minimum_value_cutoff'] as $key) {
+        foreach (ConfigSplitter::REGION_LAYER_KEYS as $key) {
             $this->assertFalse(ConfigValues::has($countries, $key), "$key is region specific");
         }
         $this->assertSame(0, $result->generic->datamodel->meta[2]->layer_editable, 'a tie goes to the first config');
@@ -73,7 +73,8 @@ class ConfigSplitterTest extends ConfigTestCase
                 'msp_config_generic_name',
                 'layer_name',
                 'layer_download_from_geoserver',
-                'layer_raster_minimum_value_cutoff'
+                'layer_raster_minimum_value_cutoff',
+                'layer_property_as_type'
             ],
             array_keys(get_object_vars($regionA[0])),
             'a layer without differences only keeps the region specific fields'
@@ -203,7 +204,7 @@ class ConfigSplitterTest extends ConfigTestCase
         );
     }
 
-    public function testARestrictionIsGenericWhenEveryConfigThatHasBothLayersHasIt(): void
+    public function testRestrictionsAreNeverGenericEveryRegionKeepsItsOwn(): void
     {
         $restriction = static fn(string $p, string $a, string $b) => ConfigFactory::restriction(
             $p . '_' . $a,
@@ -212,7 +213,6 @@ class ConfigSplitterTest extends ConfigTestCase
         $a = self::configFor('A', ['restrictions' => ConfigFactory::restrictions([
             $restriction('A', 'Countries', 'Ports'),
             $restriction('A', 'Ports', 'Wind'),
-            $restriction('A', 'Countries', 'Wind'),
         ])]);
         $b = self::configFor('B', ['restrictions' => ConfigFactory::restrictions([
             $restriction('B', 'Countries', 'Ports'),
@@ -222,23 +222,23 @@ class ConfigSplitterTest extends ConfigTestCase
             [ConfigFactory::layer('C_Countries', 'Countries'), ConfigFactory::layer('C_Ports', 'Ports')],
             ['restrictions' => ConfigFactory::restrictions([$restriction('C', 'Countries', 'Ports')])]
         );
+        $configs = ['a/a' => $a, 'b/b' => $b, 'c/c' => $c];
 
-        [$result] = self::split(['a/a' => $a, 'b/b' => $b, 'c/c' => $c]);
+        [$result] = self::split($configs);
 
-        $generic = array_keys(get_object_vars($result->generic->datamodel->restrictions));
+        $this->assertFalse(
+            ConfigValues::has($result->generic->datamodel, 'restrictions'),
+            'also not what all regions have'
+        );
         $this->assertSame(
             ['Countries|Ports', 'Ports|WindFarms'],
-            $generic,
-            'Ports|WindFarms: both configs that have both layers have it, that C has no such layer does not matter'
+            array_keys(get_object_vars($result->regions['a/a']->datamodel->restrictions))
         );
         $this->assertSame(
-            ['Countries|WindFarms'],
-            array_keys(get_object_vars($result->regions['a/a']->datamodel->restrictions)),
-            'B has both layers but not this restriction: it stays in the region that has it'
+            ['Countries|Ports'],
+            array_keys(get_object_vars($result->regions['c/c']->datamodel->restrictions))
         );
-        $this->assertFalse(ConfigValues::has($result->regions['b/b']->datamodel, 'restrictions'));
-        $this->assertFalse(ConfigValues::has($result->regions['c/c']->datamodel, 'restrictions'));
-        foreach (['a/a' => $a, 'b/b' => $b, 'c/c' => $c] as $id => $original) {
+        foreach ($configs as $id => $original) {
             $this->assertSame([], self::differencesToOriginal($result->generic, $result->regions[$id], $original), $id);
         }
     }
@@ -716,7 +716,35 @@ class ConfigSplitterTest extends ConfigTestCase
         $this->assertFalse(ConfigValues::has($simulation, 'CEL'));
     }
 
-    public function testRestrictionsAreGenericOnlyWhenEveryConfigHasThemAndMapKeysAreRebuilt(): void
+    public function testSectionsThatAreListedAreKeptInTheRegionsAndNeverGeneric(): void
+    {
+        $a = self::configFor('A');
+        $b = self::configFor('B');
+        $configs = ['a/a' => $a, 'b/b' => $b];
+        $registry = new GenericNameRegistry();
+        $registry->register($configs);
+
+        $result = new ConfigSplitter($registry, ['dependencies', 'simulation_settings'])->split($configs);
+
+        $this->assertFalse(ConfigValues::has($result->generic->datamodel, 'dependencies'), 'the same in both configs');
+        $this->assertFalse(ConfigValues::has($result->generic->datamodel, 'simulation_settings'));
+        foreach ($configs as $id => $original) {
+            $region = $result->regions[$id]->datamodel;
+            $this->assertSameJson($original->datamodel->dependencies, $region->dependencies, $id);
+            $this->assertSameJson($original->datamodel->CEL, $region->simulation_settings->CEL, $id);
+            $this->assertSame([], self::differencesToOriginal($result->generic, $result->regions[$id], $original), $id);
+        }
+    }
+
+    public function testTheSectionsThatAreListedAreOnesTheSplitterKnows(): void
+    {
+        $this->assertSame(
+            [],
+            array_diff(ConfigSplitter::REGION_DATAMODEL_KEYS, ['restrictions', 'dependencies', 'simulation_settings'])
+        );
+    }
+
+    public function testRestrictionMapKeysAreRebuiltFromTheEntries(): void
     {
         $restrictions = static function (string $prefix, bool $withSecond, bool $wrongKey): \stdClass {
             $map = new \stdClass();
@@ -734,17 +762,18 @@ class ConfigSplitterTest extends ConfigTestCase
 
         [$result] = self::split(['a/a' => $a, 'b/b' => $b, 'c/c' => $c]);
 
-        $generic = $result->generic->datamodel->restrictions;
-        $this->assertSame(['Countries|Ports'], array_keys(get_object_vars($generic)));
-        $this->assertSame('Countries', $generic->{'Countries|Ports'}[0]->startlayer);
-        $this->assertSame('Ports', $generic->{'Countries|Ports'}[0]->endlayer);
+        $this->assertFalse(ConfigValues::has($result->generic->datamodel, 'restrictions'));
         foreach (['a/a', 'b/b'] as $id) {
             $this->assertSame(
-                ['Countries|WindFarms'],
-                array_keys(get_object_vars($result->regions[$id]->datamodel->restrictions))
+                ['Countries|Ports', 'Countries|WindFarms'],
+                array_keys(get_object_vars($result->regions[$id]->datamodel->restrictions)),
+                'the key of every group is startlayer|endlayer'
             );
         }
-        $this->assertFalse(ConfigValues::has($result->regions['c/c']->datamodel, 'restrictions'));
+        $this->assertSame(
+            ['Countries|Ports'],
+            array_keys(get_object_vars($result->regions['c/c']->datamodel->restrictions))
+        );
         $this->assertSame(1, $result->dropped['restriction map keys rewritten (did not match startlayer|endlayer)']);
     }
 
