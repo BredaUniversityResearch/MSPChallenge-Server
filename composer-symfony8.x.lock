@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ca3d8e70cac28ce807d0c683fb299b6",
+    "content-hash": "2f8f1c974b4ed4e764cf03f77ba544a0",
     "packages": [
         {
             "name": "api-platform/doctrine-common",
@@ -4228,6 +4228,58 @@
                 }
             ],
             "time": "2026-09-09T08:34:20+00:00"
+        },
+        {
+            "name": "msp-challenge/config-tools",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git",
+                "reference": "2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e",
+                "reference": "2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "justinrainbow/json-schema": "^6.12",
+                "php": ">=8.4",
+                "psr/cache": "^3.0",
+                "symfony/console": "^7.4.18 || ^8.1",
+                "symfony/filesystem": "^7.4.18 || ^8.1",
+                "symfony/finder": "^7.4.17 || ^8.1",
+                "symfony/process": "^7.4.18 || ^8.1"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.6.36"
+            },
+            "suggest": {
+                "symfony/dependency-injection": "The commands and services use #[Autowire]: needed when they are wired by a container, as in the server"
+            },
+            "default-branch": true,
+            "bin": [
+                "bin/config-tools"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "MspChallenge\\ConfigTools\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "MspChallenge\\ConfigTools\\Tests\\": "tests/"
+                }
+            },
+            "description": "The config tools of MSP Challenge: split, strip, merge, normalize, verify, validate and list session configs. Used by the MSP Challenge server, the config editor and the config-tools.phar",
+            "support": {
+                "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/config-tools-v6.0.5-pre",
+                "issues": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/issues"
+            },
+            "time": "2026-12-01T16:09:41+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -15447,7 +15499,8 @@
     "stability-flags": {
         "brainmaestro/composer-git-hooks": 20,
         "cboden/ratchet": 20,
-        "drift/dbal": 20
+        "drift/dbal": 20,
+        "msp-challenge/config-tools": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

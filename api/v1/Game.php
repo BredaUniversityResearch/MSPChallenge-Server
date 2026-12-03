@@ -15,6 +15,7 @@ use App\Repository\SessionAPI\GameRepository;
 use App\Repository\SessionAPI\LayerRepository;
 use Drift\DBAL\Result;
 use Exception;
+use MspChallenge\ConfigTools\ConfigLoader;
 use React\Promise\PromiseInterface;
 use function App\await;
 
@@ -121,7 +122,8 @@ class Game extends Base
     {
         $data = json_decode($this->LoadConfigFile($overrideFileName), true);
         if (isset($data["datamodel"])) {
-            return $data["datamodel"];
+            // CEL, SEL and MEL both directly in the data model (old shape) and in simulation_settings (new shape)
+            return ConfigLoader::datamodelWithBothShapes($data["datamodel"]);
         }
         return $data ?? [];
     }
