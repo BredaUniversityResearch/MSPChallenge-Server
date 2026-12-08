@@ -4235,12 +4235,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git",
-                "reference": "2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e"
+                "reference": "c61c71ab141dba239e01c347fe8d1cc2c81e204a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e",
-                "reference": "2c1f9db0e90c113ccdf999a5d9824a6d651e5b3e",
+                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/c61c71ab141dba239e01c347fe8d1cc2c81e204a",
+                "reference": "c61c71ab141dba239e01c347fe8d1cc2c81e204a",
                 "shasum": ""
             },
             "require": {
@@ -4254,6 +4254,7 @@
                 "symfony/process": "^7.4.18 || ^8.1"
             },
             "require-dev": {
+                "brianium/paratest": "^6.11",
                 "phpunit/phpunit": "^9.6.36"
             },
             "suggest": {
@@ -4279,7 +4280,7 @@
                 "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/config-tools-v6.0.5-pre",
                 "issues": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/issues"
             },
-            "time": "2026-12-01T16:09:41+00:00"
+            "time": "2026-12-08T12:08:22+00:00"
         },
         {
             "name": "myclabs/deep-copy",

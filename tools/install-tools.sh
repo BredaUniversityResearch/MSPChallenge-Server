@@ -37,22 +37,37 @@ function download() {
   # install Windows tools
   if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" ]]; then
     # install Symfony cli
-    if [[ $FORCE == 1 || ! -f "${DOWNLOAD_DIR}Win/symfony-cli/symfony.exe" ]]; then
-      if [[ ! -d "${DOWNLOAD_DIR}Win/symfony-cli/" ]]; then
-        mkdir -p "${DOWNLOAD_DIR}Win/symfony-cli/"
+    symfony_dir="${DOWNLOAD_DIR}Win/symfony-cli/"
+    if [[ $FORCE == 1 || ! -f "${symfony_dir}symfony.exe" ]]; then
+      mkdir -p "$symfony_dir"
+      # the archive goes next to its target, not in /tmp: Windows security software may remove files from Temp
+      symfony_archive="${symfony_dir}symfony-cli_windows_386.zip"
+      if ! curl -fsSL -o "$symfony_archive" \
+        https://github.com/symfony-cli/symfony-cli/releases/latest/download/symfony-cli_windows_386.zip
+      then
+        echo "Downloading the Symfony CLI failed" >&2
+        rm -f "$symfony_archive"
+        return 1
       fi
-      curl -Lso /tmp/symfony-cli_windows_386.zip https://github.com/symfony-cli/symfony-cli/releases/latest/download/symfony-cli_windows_386.zip && unzip -qqo /tmp/symfony-cli_windows_386.zip -d "${DOWNLOAD_DIR}Win/symfony-cli/" && rm /tmp/symfony-cli_windows_386.zip
-      rm -f ${DOWNLOAD_DIR}/symfony ; ln -s Win/symfony-cli/symfony.exe ${DOWNLOAD_DIR}/symfony
+      unzip -qqo "$symfony_archive" -d "$symfony_dir" && rm -f "$symfony_archive"
+      rm -f "${DOWNLOAD_DIR}/symfony" ; ln -s Win/symfony-cli/symfony.exe "${DOWNLOAD_DIR}/symfony"
     fi
   # install Linux tools
   elif [[ "$OSTYPE" == "linux-musl" ]]; then
     # install Symfony cli
-    if [[ $FORCE == 1 || ! -f "${DOWNLOAD_DIR}Linux/symfony-cli/symfony" ]]; then
-      if [[ ! -d "${DOWNLOAD_DIR}Linux/symfony-cli/" ]]; then
-        mkdir -p "${DOWNLOAD_DIR}Linux/symfony-cli/"
+    symfony_dir="${DOWNLOAD_DIR}Linux/symfony-cli/"
+    if [[ $FORCE == 1 || ! -f "${symfony_dir}symfony" ]]; then
+      mkdir -p "$symfony_dir"
+      symfony_archive="${symfony_dir}symfony-cli_linux_amd64.tar.gz"
+      if ! curl -fsSL -o "$symfony_archive" \
+        https://github.com/symfony-cli/symfony-cli/releases/latest/download/symfony-cli_linux_amd64.tar.gz
+      then
+        echo "Downloading the Symfony CLI failed" >&2
+        rm -f "$symfony_archive"
+        return 1
       fi
-      curl -Lso /tmp/symfony-cli_linux_amd64.tar.gz https://github.com/symfony-cli/symfony-cli/releases/latest/download/symfony-cli_linux_amd64.tar.gz && tar -zxf /tmp/symfony-cli_linux_amd64.tar.gz -C "${DOWNLOAD_DIR}Linux/symfony-cli/" && rm /tmp/symfony-cli_linux_amd64.tar.gz
-      rm -f ${DOWNLOAD_DIR}/symfony ; ln -s Linux/symfony-cli/symfony ${DOWNLOAD_DIR}/symfony
+      tar -zxf "$symfony_archive" -C "$symfony_dir" && rm -f "$symfony_archive"
+      rm -f "${DOWNLOAD_DIR}/symfony" ; ln -s Linux/symfony-cli/symfony "${DOWNLOAD_DIR}/symfony"
     fi
   fi
 
