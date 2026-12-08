@@ -5014,12 +5014,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git",
-                "reference": "c61c71ab141dba239e01c347fe8d1cc2c81e204a"
+                "reference": "f6eee5ca261811666d09ba2e79fe967f015c2736"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/c61c71ab141dba239e01c347fe8d1cc2c81e204a",
-                "reference": "c61c71ab141dba239e01c347fe8d1cc2c81e204a",
+                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/f6eee5ca261811666d09ba2e79fe967f015c2736",
+                "reference": "f6eee5ca261811666d09ba2e79fe967f015c2736",
                 "shasum": ""
             },
             "require": {
@@ -5033,8 +5033,8 @@
                 "symfony/process": "^7.4.18 || ^8.1"
             },
             "require-dev": {
-                "brianium/paratest": "^6.11",
-                "phpunit/phpunit": "^9.6.36"
+                "brianium/paratest": "^7.30",
+                "phpunit/phpunit": "^13.0"
             },
             "suggest": {
                 "symfony/dependency-injection": "The commands and services use #[Autowire]: needed when they are wired by a container, as in the server"
@@ -5056,10 +5056,10 @@
             },
             "description": "The config tools of MSP Challenge: split, strip, merge, normalize, verify, validate and list session configs. Used by the MSP Challenge server, the config editor and the config-tools.phar",
             "support": {
-                "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/config-tools-v6.0.5-pre",
+                "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/main",
                 "issues": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/issues"
             },
-            "time": "2026-12-08T12:08:22+00:00"
+            "time": "2026-12-08T15:10:52+00:00"
         },
         {
             "name": "myclabs/deep-copy",
