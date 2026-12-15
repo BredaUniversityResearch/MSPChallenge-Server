@@ -33,6 +33,7 @@
         "justinrainbow/json-schema": "^6.12",
         "knplabs/knp-menu-bundle": ">=3.7",
         "lexik/jwt-authentication-bundle": "^3.2",
+        "msp-challenge/config-tools": "dev-main",
         "nelmio/api-doc-bundle": "^5.12.1",
         "nelmio/cors-bundle": "^2.6.1",
         "phpdocumentor/reflection-docblock": "^6.0.3",
@@ -182,6 +183,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/BredaUniversityResearch/composer-git-hooks.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git"
         },
         {
             "type": "vcs",

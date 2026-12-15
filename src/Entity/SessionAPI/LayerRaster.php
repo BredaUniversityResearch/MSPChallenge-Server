@@ -9,13 +9,17 @@ class LayerRaster
     public ?string $layer_raster_pattern = null;
     public ?float $layer_raster_minimum_value_cutoff = null;
     public ?bool $layer_raster_color_interpolation = null;
-    public ?bool $layer_raster_filter_mode = null;
+    /** Unity's FilterMode: 0 = Point (blocky up close), 1 = Bilinear, 2 = Trilinear (also blends mipmap levels). */
+    public ?int $layer_raster_filter_mode = 1;
     public ?string $url = null;
     public ?array $boundingbox = null;
 
     public function __construct(array $data = [])
     {
         foreach ($data as $key => $value) {
+            if ($value === null) {
+                continue; // keep the property default
+            }
             $this->$key = $value;
         }
     }
@@ -64,12 +68,12 @@ class LayerRaster
         return $this;
     }
 
-    public function getLayerRasterFilterMode(): ?bool
+    public function getLayerRasterFilterMode(): ?int
     {
         return $this->layer_raster_filter_mode;
     }
 
-    public function setLayerRasterFilterMode(?bool $layer_raster_filter_mode): static
+    public function setLayerRasterFilterMode(?int $layer_raster_filter_mode): static
     {
         $this->layer_raster_filter_mode = $layer_raster_filter_mode;
         return $this;
