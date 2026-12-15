@@ -33302,7 +33302,7 @@
             "innerGlowMultiplier": 0.0,
             "innerGlowPixelSize": 3.0,
             "displayLines": 1,
-            "lineColor": "##FF1700FF",
+            "lineColor": "#FF1700FF",
             "lineWidth": 1.0,
             "lineIcon": null,
             "linePatternType": "Solid",
