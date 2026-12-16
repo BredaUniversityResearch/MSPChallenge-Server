@@ -23,7 +23,7 @@ use Symfony\Component\Process\Process;
  */
 class ShippedConfigsTest extends TestCase
 {
-    private const string ORIGINALS_REVISION = 'd85c2ccbaad5046e85c2ed5cd7b626f8ea066ecd';
+    private const string ORIGINALS_REVISION = 'e17080ab69e5d6284e4cafdad70af4a5482645cf';
     private const string PATH_IN_REPOSITORY = 'ServerManager/configfiles';
 
     private static function projectDir(): string
