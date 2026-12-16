@@ -4235,12 +4235,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git",
-                "reference": "46844ff57c10fbbbb7bac9ab1a9a91ae4706ca49"
+                "reference": "bd96c49071cc508e596f639bceace21267c7b377"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/46844ff57c10fbbbb7bac9ab1a9a91ae4706ca49",
-                "reference": "46844ff57c10fbbbb7bac9ab1a9a91ae4706ca49",
+                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/bd96c49071cc508e596f639bceace21267c7b377",
+                "reference": "bd96c49071cc508e596f639bceace21267c7b377",
                 "shasum": ""
             },
             "require": {
@@ -4280,7 +4280,7 @@
                 "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/config-tools-v6.0.5-pre",
                 "issues": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/issues"
             },
-            "time": "2026-12-08T19:21:02+00:00"
+            "time": "2026-12-16T11:33:32+00:00"
         },
         {
             "name": "myclabs/deep-copy",
