@@ -16747,7 +16747,7 @@
         "layer_geotype": "polygon",
         "layer_entity_value_max": null,
         "layer_short": "20m Bathymetry ",
-        "layer_category": "activites",
+        "layer_category": "activities",
         "layer_subcategory": "shipping",
         "layer_download_from_geoserver": 1,
         "layer_width": 0,
