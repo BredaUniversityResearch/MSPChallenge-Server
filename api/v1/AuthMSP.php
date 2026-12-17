@@ -15,7 +15,7 @@ use Exception;
  * @noinspection PhpUnused
  */
 // phpcs:ignore Squiz.Classes.ValidClassName.NotCamelCaps
-class Auth_MSP extends Auths
+class AuthMSP extends Auths
 {
     private string $name = 'MSP Challenge';
 
