@@ -4235,12 +4235,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools.git",
-                "reference": "b3feff062fb434ce345c030ce4a202a786788a99"
+                "reference": "01bfe06fdfccb66f367777f03b6d6b8ed37540ca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/b3feff062fb434ce345c030ce4a202a786788a99",
-                "reference": "b3feff062fb434ce345c030ce4a202a786788a99",
+                "url": "https://api.github.com/repos/BredaUniversityResearch/MSPChallenge-Config-Tools/zipball/01bfe06fdfccb66f367777f03b6d6b8ed37540ca",
+                "reference": "01bfe06fdfccb66f367777f03b6d6b8ed37540ca",
                 "shasum": ""
             },
             "require": {
@@ -4279,10 +4279,10 @@
             },
             "description": "The config tools of MSP Challenge: split, strip, merge, normalize, verify, validate and list session configs. Used by the MSP Challenge server, the config editor and the config-tools.phar",
             "support": {
-                "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/main",
+                "source": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/tree/config-tools-v6.0.5-pre",
                 "issues": "https://github.com/BredaUniversityResearch/MSPChallenge-Config-Tools/issues"
             },
-            "time": "2026-12-16T22:39:40+00:00"
+            "time": "2026-12-17T13:21:10+00:00"
         },
         {
             "name": "myclabs/deep-copy",
